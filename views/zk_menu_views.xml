@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- ======================================================== -->
+    <!-- BIOMETRIC DEVICE MANAGER ROOT MENU (Inside Attendances)  -->
+    <!-- ======================================================== -->
+    <menuitem id="menu_zk_biometric_device_manager_root" name="Biometric Device Manager" parent="hr_attendance.menu_hr_attendance_root" sequence="20" groups="ethelco_zkteco_attendance.group_zkteco_user"/>
+
+    <!-- ======================================================== -->
+    <!-- 1. DEVICE MANAGEMENT SUBMENUS (Admin Only)               -->
+    <!-- ======================================================== -->
+    <menuitem id="menu_zk_devices" name="Device Configuration" parent="menu_zk_biometric_device_manager_root" action="action_zk_device" sequence="1" groups="ethelco_zkteco_attendance.group_zkteco_manager"/>
+
+    <menuitem id="menu_zk_finance_settings" name="Finance &amp; Attendance Settings" parent="menu_zk_biometric_device_manager_root" action="action_zk_attendance_settings" sequence="99" groups="ethelco_zkteco_attendance.group_zkteco_manager"/>
+
+    <menuitem id="menu_zk_device_users" name="Device Enrolled Users" parent="menu_zk_biometric_device_manager_root" action="action_zk_device_user" sequence="2" groups="ethelco_zkteco_attendance.group_zkteco_manager"/>
+
+    <menuitem id="menu_zk_attendance_logs" name="Biometric Attendance Logs" parent="menu_zk_biometric_device_manager_root" action="action_zk_attendance_log" sequence="3" groups="ethelco_zkteco_attendance.group_zkteco_manager"/>
+
+    <!-- ======================================================== -->
+    <!-- 2. REGULAR WORK POLICIES (Admin Only)                    -->
+    <!-- ======================================================== -->
+    <menuitem id="menu_zk_work_policies" name="Work Policies" parent="menu_zk_biometric_device_manager_root" action="action_zk_work_policy" sequence="4" groups="ethelco_zkteco_attendance.group_zkteco_manager"/>
+
+    <!-- ======================================================== -->
+    <!-- 3. SHIFT & ROTATION MANAGEMENT (Admin Only)              -->
+    <!-- ======================================================== -->
+    <menuitem id="menu_zk_shift_management_root" name="Shift &amp; Rotation Management" parent="menu_zk_biometric_device_manager_root" sequence="5" groups="ethelco_zkteco_attendance.group_zkteco_manager"/>
+
+    <menuitem id="menu_zk_shifts" name="Work Shifts" parent="menu_zk_shift_management_root" action="action_zk_shift" sequence="1"/>
+
+    <menuitem id="menu_zk_shift_groups" name="Shift Rotation Groups" parent="menu_zk_shift_management_root" action="action_zk_shift_group" sequence="2"/>
+
+    <menuitem id="menu_zk_shift_schedules" name="Shift Rosters &amp; Schedules" parent="menu_zk_shift_management_root" action="action_zk_shift_schedule" sequence="3"/>
+
+    <!-- ======================================================== -->
+    <!-- 4. MANAGER APPROVALS (OT, Absent & Late Approvals)       -->
+    <!-- ======================================================== -->
+    <menuitem id="menu_zk_attendance_approval" name="Approvals" parent="menu_zk_biometric_device_manager_root" action="action_zk_attendance_approval" sequence="6" groups="hr_attendance.group_hr_attendance_officer,ethelco_zkteco_attendance.group_zkteco_user"/>
+
+    <!-- ======================================================== -->
+    <!-- 5. OVERTIME (OT) SUBMENUS                                -->
+    <!-- ======================================================== -->
+    <menuitem id="menu_zk_overtime_root" name="Overtime (OT)" parent="menu_zk_biometric_device_manager_root" sequence="10"/>
+
+    <menuitem id="menu_zk_overtime_records" name="Overtime Records" parent="menu_zk_overtime_root" action="action_zk_overtime" sequence="1"/>
+
+    <menuitem id="menu_zk_overtime_analysis" name="Overtime Analysis" parent="menu_zk_overtime_root" action="action_zk_overtime_analysis" sequence="2"/>
+
+    <!-- ======================================================== -->
+    <!-- 5. ABSENTEEISM SUBMENUS                                  -->
+    <!-- ======================================================== -->
+    <menuitem id="menu_zk_absenteeism_root" name="Absenteeism" parent="menu_zk_biometric_device_manager_root" sequence="20"/>
+
+    <menuitem id="menu_zk_absenteeism_records" name="Absenteeism Records" parent="menu_zk_absenteeism_root" action="action_zk_absenteeism" sequence="1"/>
+
+    <menuitem id="menu_zk_absenteeism_analysis" name="Absenteeism Analysis" parent="menu_zk_absenteeism_root" action="action_zk_absenteeism_analysis" sequence="2"/>
+
+    <menuitem id="menu_zk_generate_absent_records" name="Generate Absent Records" parent="menu_zk_absenteeism_root" action="action_zk_generate_absent_wizard" sequence="3" groups="ethelco_zkteco_attendance.group_zkteco_manager"/>
+
+    <!-- ======================================================== -->
+    <!-- 6. REPORTING SUBMENUS                                    -->
+    <!-- ======================================================== -->
+    <menuitem id="menu_zk_reporting_root" name="Reporting" parent="menu_zk_biometric_device_manager_root" sequence="30"/>
+
+    <menuitem id="menu_zk_attendance_report" name="Attendance, OT &amp; Absenteeism Summary" parent="menu_zk_reporting_root" action="action_zk_attendance_report_wizard" sequence="1"/>
+</odoo>

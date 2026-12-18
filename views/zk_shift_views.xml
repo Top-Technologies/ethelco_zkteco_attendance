@@ -1,0 +1,396 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- ======================================================== -->
+    <!-- 1. REGULAR WORK POLICIES (zk.work.policy)                -->
+    <!-- ======================================================== -->
+    <record id="view_zk_work_policy_tree" model="ir.ui.view">
+        <field name="name">zk.work.policy.tree</field>
+        <field name="model">zk.work.policy</field>
+        <field name="arch" type="xml">
+            <list string="Regular Work Policies">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="work_begins" widget="float_time"/>
+                <field name="work_ends" widget="float_time"/>
+                <field name="ot_begins" widget="float_time"/>
+                <field name="standard_hours" widget="float_time"/>
+                <field name="ot_rate_day"/>
+                <field name="employee_count"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zk_work_policy_form" model="ir.ui.view">
+        <field name="name">zk.work.policy.form</field>
+        <field name="model">zk.work.policy</field>
+        <field name="arch" type="xml">
+            <form string="Regular Work Policy">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active == True"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Standard Company Work Policy"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Policy Identification">
+                            <field name="code" placeholder="e.g. POL-REG-01"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Regular Daily Schedule">
+                            <field name="work_begins" widget="float_time"/>
+                            <field name="work_ends" widget="float_time"/>
+                            <field name="ot_begins" widget="float_time"/>
+                            <field name="standard_hours" widget="float_time"/>
+                            <field name="break_duration" widget="float_time"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Overtime (OT) Rules" name="overtime">
+                            <group>
+                                <group string="Overtime Settings">
+                                    <field name="enable_overtime" widget="boolean_toggle"/>
+                                    <field name="ot_requires_approval"/>
+                                </group>
+                                <group string="Rate Multipliers">
+                                    <field name="ot_rate_day"/>
+                                    <field name="ot_rate_night"/>
+                                    <field name="ot_rate_weekend"/>
+                                    <field name="ot_rate_holiday"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Tolerances &amp; Grace Periods" name="tolerances">
+                            <group>
+                                <group string="Grace Tolerances">
+                                    <field name="grace_period_late"/>
+                                    <field name="grace_period_early_exit"/>
+                                </group>
+                                <group string="Punch Settings">
+                                    <field name="min_punch_interval"/>
+                                    <field name="auto_close_unclosed_hours"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Assigned Regular Employees" name="members">
+                            <field name="employee_ids" widget="many2many" options="{'no_create': True}">
+                                <list string="Employees">
+                                    <field name="name"/>
+                                    <field name="department_id"/>
+                                    <field name="job_id"/>
+                                    <field name="zk_user_id" string="Biometric PIN"/>
+                                    <field name="has_shift" string="Works on Shift"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description &amp; Notes" name="description">
+                            <field name="description" placeholder="Policy instructions or labor rules..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_zk_work_policy" model="ir.actions.act_window">
+        <field name="name">Work Policies</field>
+        <field name="res_model">zk.work.policy</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Define regular working hours: Work Begins, Work Ends, and OT Begins time!
+            </p>
+        </field>
+    </record>
+
+
+    <!-- ======================================================== -->
+    <!-- 2. WORK SHIFTS (zk.shift)                                -->
+    <!-- ======================================================== -->
+    <record id="view_zk_shift_tree" model="ir.ui.view">
+        <field name="name">zk.shift.tree</field>
+        <field name="model">zk.shift</field>
+        <field name="arch" type="xml">
+            <list string="Work Shifts">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="shift_type" widget="badge" decoration-warning="shift_type == 'day'" decoration-info="shift_type == 'night'"/>
+                <field name="work_begins" widget="float_time"/>
+                <field name="work_ends" widget="float_time"/>
+                <field name="ot_begins" widget="float_time"/>
+                <field name="is_night_shift" widget="boolean_toggle"/>
+                <field name="standard_hours" widget="float_time"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zk_shift_form" model="ir.ui.view">
+        <field name="name">zk.shift.form</field>
+        <field name="model">zk.shift</field>
+        <field name="arch" type="xml">
+            <form string="Work Shift">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active == True"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Day Shift (08:00 - 17:00)"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Shift Classification">
+                            <field name="code" placeholder="e.g. DAY or NIGHT"/>
+                            <field name="shift_type"/>
+                            <field name="is_night_shift" widget="boolean_toggle"/>
+                            <field name="color" widget="color_picker"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Shift Schedule &amp; OT">
+                            <field name="work_begins" widget="float_time"/>
+                            <field name="work_ends" widget="float_time"/>
+                            <field name="ot_begins" widget="float_time"/>
+                            <field name="standard_hours" widget="float_time"/>
+                            <field name="break_duration" widget="float_time"/>
+                        </group>
+                    </group>
+                    <group string="Tolerances &amp; Grace Periods">
+                        <group>
+                            <field name="grace_period_late"/>
+                        </group>
+                        <group>
+                            <field name="grace_period_early_exit"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_zk_shift_search" model="ir.ui.view">
+        <field name="name">zk.shift.search</field>
+        <field name="model">zk.shift</field>
+        <field name="arch" type="xml">
+            <search string="Search Shifts">
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="Day Shifts" name="day_shifts" domain="[('shift_type', '=', 'day')]"/>
+                <filter string="Night Shifts" name="night_shifts" domain="[('is_night_shift', '=', True)]"/>
+                <separator/>
+                <filter string="Archived" name="archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Shift Category" name="group_type" context="{'group_by': 'shift_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_zk_shift" model="ir.actions.act_window">
+        <field name="name">Work Shifts</field>
+        <field name="res_model">zk.shift</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_zk_shift_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Define Day and Night shifts with Work Begins, Work Ends, and OT Begins times!
+            </p>
+        </field>
+    </record>
+
+
+    <!-- ======================================================== -->
+    <!-- 3. SHIFT ROTATION GROUPS (zk.shift.group)                -->
+    <!-- ======================================================== -->
+    <record id="view_zk_shift_group_tree" model="ir.ui.view">
+        <field name="name">zk.shift.group.tree</field>
+        <field name="model">zk.shift.group</field>
+        <field name="arch" type="xml">
+            <list string="Shift Rotation Groups">
+                <field name="name"/>
+                <field name="current_shift_type" invisible="1"/>
+                <field name="current_shift_id" widget="badge" decoration-warning="current_shift_type == 'day'" decoration-info="current_shift_type == 'night'"/>
+                <field name="next_shift_id" widget="badge"/>
+                <field name="paired_group_id"/>
+                <field name="rotation_interval"/>
+                <field name="employee_count"/>
+                <field name="last_rotation_date"/>
+                <field name="next_rotation_date"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zk_shift_group_form" model="ir.ui.view">
+        <field name="name">zk.shift.group.form</field>
+        <field name="model">zk.shift.group</field>
+        <field name="arch" type="xml">
+            <form string="Shift Rotation Group">
+                <header>
+                    <button name="action_rotate_shift" string="Rotate Shift Now" type="object" class="btn-primary" icon="fa-refresh" confirm="Are you sure you want to rotate shifts for this group? This will swap the active shift and update all member employees."/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active == True"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Group A (Day Team)"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Shifts &amp; Pairing">
+                            <field name="current_shift_id"/>
+                            <field name="next_shift_id"/>
+                            <field name="paired_group_id"/>
+                            <field name="policy_id"/>
+                        </group>
+                        <group string="Rotation Schedule">
+                            <field name="auto_rotation" widget="boolean_toggle"/>
+                            <field name="rotation_interval"/>
+                            <field name="rotation_weekday"/>
+                            <field name="last_rotation_date"/>
+                            <field name="next_rotation_date"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Assigned Shift Workers" name="employees">
+                            <field name="employee_ids" widget="many2many" options="{'no_create': True}">
+                                <list string="Employees">
+                                    <field name="name"/>
+                                    <field name="department_id"/>
+                                    <field name="job_id"/>
+                                    <field name="zk_user_id" string="Biometric PIN"/>
+                                    <field name="current_shift_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes &amp; Description" name="notes">
+                            <field name="notes" placeholder="Notes or instructions about this group's rotation..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_zk_shift_group" model="ir.actions.act_window">
+        <field name="name">Shift Rotation Groups</field>
+        <field name="res_model">zk.shift.group</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create Shift Teams (e.g. Group A and Group B) to automate weekly day/night rotations!
+            </p>
+        </field>
+    </record>
+
+
+    <!-- ======================================================== -->
+    <!-- 4. SHIFT SCHEDULE / ROSTER (zk.shift.schedule)           -->
+    <!-- ======================================================== -->
+    <record id="view_zk_shift_schedule_tree" model="ir.ui.view">
+        <field name="name">zk.shift.schedule.tree</field>
+        <field name="model">zk.shift.schedule</field>
+        <field name="arch" type="xml">
+            <list string="Shift Rosters" decoration-info="state == 'active'" decoration-muted="state == 'completed'">
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="group_id"/>
+                <field name="shift_id" widget="badge" decoration-warning="not is_night_shift" decoration-info="is_night_shift"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="is_night_shift" widget="boolean_toggle"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'" decoration-muted="state == 'completed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zk_shift_schedule_calendar" model="ir.ui.view">
+        <field name="name">zk.shift.schedule.calendar</field>
+        <field name="model">zk.shift.schedule</field>
+        <field name="arch" type="xml">
+            <calendar string="Shift Roster Calendar" date_start="start_date" date_stop="end_date" color="color" mode="month">
+                <field name="employee_id"/>
+                <field name="shift_id"/>
+                <field name="group_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_zk_shift_schedule_form" model="ir.ui.view">
+        <field name="name">zk.shift.schedule.form</field>
+        <field name="model">zk.shift.schedule</field>
+        <field name="arch" type="xml">
+            <form string="Shift Roster Entry">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="active,completed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Employee &amp; Shift">
+                            <field name="employee_id"/>
+                            <field name="department_id"/>
+                            <field name="shift_id"/>
+                            <field name="is_night_shift"/>
+                        </group>
+                        <group string="Schedule Duration &amp; Group">
+                            <field name="group_id"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Schedule remarks or shift swap notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_zk_shift_schedule_search" model="ir.ui.view">
+        <field name="name">zk.shift.schedule.search</field>
+        <field name="model">zk.shift.schedule</field>
+        <field name="arch" type="xml">
+            <search string="Search Schedules">
+                <field name="employee_id"/>
+                <field name="shift_id"/>
+                <field name="group_id"/>
+                <filter string="Active Rosters" name="active" domain="[('state', '=', 'active')]"/>
+                <filter string="Night Shifts" name="night" domain="[('is_night_shift', '=', True)]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Employee" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Shift" name="group_shift" context="{'group_by': 'shift_id'}"/>
+                    <filter string="Shift Group" name="group_group" context="{'group_by': 'group_id'}"/>
+                    <filter string="Start Month" name="group_month" context="{'group_by': 'start_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_zk_shift_schedule" model="ir.actions.act_window">
+        <field name="name">Shift Rosters &amp; Schedules</field>
+        <field name="res_model">zk.shift.schedule</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="search_view_id" ref="view_zk_shift_schedule_search"/>
+        <field name="context">{'search_default_active': 1}</field>
+    </record>
+</odoo>

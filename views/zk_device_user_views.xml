@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- Device User Tree View -->
+    <record id="view_zk_device_user_tree" model="ir.ui.view">
+        <field name="name">zk.device.user.tree</field>
+        <field name="model">zk.device.user</field>
+        <field name="arch" type="xml">
+            <list string="Enrolled Machine Users">
+                <field name="device_user_id"/>
+                <field name="name"/>
+                <field name="device_id"/>
+                <field name="card_number"/>
+                <field name="privilege"/>
+                <field name="employee_id"/>
+                <button name="action_link_employee" string="Map PIN to Employee" type="object" icon="fa-link" class="btn-link" invisible="employee_id == False"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Device User Form View -->
+    <record id="view_zk_device_user_form" model="ir.ui.view">
+        <field name="name">zk.device.user.form</field>
+        <field name="model">zk.device.user</field>
+        <field name="arch" type="xml">
+            <form string="Device User">
+                <header>
+                    <button name="action_link_employee" string="Set Biometric PIN on Employee" type="object" class="btn-primary" icon="fa-link" invisible="employee_id == False"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Machine Identity">
+                            <field name="device_id"/>
+                            <field name="device_user_id"/>
+                            <field name="name"/>
+                            <field name="card_number"/>
+                            <field name="privilege"/>
+                        </group>
+                        <group string="Odoo HR Link">
+                            <field name="employee_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Device User Search View -->
+    <record id="view_zk_device_user_search" model="ir.ui.view">
+        <field name="name">zk.device.user.search</field>
+        <field name="model">zk.device.user</field>
+        <field name="arch" type="xml">
+            <search string="Search Device Users">
+                <field name="name"/>
+                <field name="device_user_id"/>
+                <field name="device_id"/>
+                <field name="employee_id"/>
+
+                <filter string="Unmapped Users" name="unlinked" domain="[('employee_id', '=', False)]"/>
+                <filter string="Mapped to Employee" name="linked" domain="[('employee_id', '!=', False)]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Device" name="group_device" context="{'group_by': 'device_id'}"/>
+                    <filter string="Privilege" name="group_privilege" context="{'group_by': 'privilege'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Device User Action -->
+    <record id="action_zk_device_user" model="ir.actions.act_window">
+        <field name="name">Device Enrolled Users</field>
+        <field name="res_model">zk.device.user</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_zk_device_user_search"/>
+    </record>
+</odoo>

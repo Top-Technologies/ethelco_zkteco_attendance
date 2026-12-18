@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- Inherit Payslip Form View: Add Attendance & OT Summary Tab and Settlement Actions -->
+    <record id="view_hr_payslip_form_inherit_zkteco" model="ir.ui.view">
+        <field name="name">hr.payslip.form.inherit.zkteco</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_settle_attendance" string="Settle Attendance to 0" type="object" class="btn btn-secondary" help="Settle approved OT and Absent hours in this payslip and reset the employee contract attendance counters to 0" invisible="(attendance_settled == True or state in ('draft', 'cancel'))"/>
+                <button name="action_reset_settle_attendance" string="Reopen Attendance Settlement" type="object" class="btn btn-secondary" help="Revert settled attendance records back to approved" invisible="attendance_settled == False"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Attendance &amp; OT Summary" name="attendance_summary">
+                    <div class="alert alert-success" role="alert" invisible="attendance_settled == False">
+                        <i class="fa fa-check-circle" title="Settled"/> <strong>Settled &amp; Paid in Payroll:</strong> Overtime and absenteeism records for this period have been settled. Active contract attendance counters have returned to <strong>0.00</strong>.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="attendance_settled == True">
+                        <i class="fa fa-info-circle" title="Pending"/> <strong>Pending Payment:</strong> The approved hours and calculated payments/deductions below will automatically be settled and returned to <strong>0.00</strong> on the employee's contract once this payslip is marked as paid.
+                    </div>
+
+                    <group>
+                        <group string="OVERTIME PAYMENT SUMMARY">
+                            <field name="attendance_hourly_rate"/>
+                            <field name="attendance_overtime_hours" widget="float_time"/>
+                            <field name="attendance_payable_ot_hours" widget="float_time"/>
+                            <field name="attendance_overtime_amount" class="oe_subtotal_footer_separator font-weight-bold text-success"/>
+                        </group>
+                        <group string="ABSENT DEDUCTION SUMMARY">
+                            <field name="attendance_absent_days"/>
+                            <field name="attendance_absent_hours" widget="float_time"/>
+                            <field name="attendance_unexcused_absent_hours" widget="float_time"/>
+                            <field name="attendance_absent_deduction" class="oe_subtotal_footer_separator font-weight-bold text-danger"/>
+                            <field name="attendance_settled" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+
+                    <separator string="Settled Overtime Records"/>
+                    <field name="overtime_ids" readonly="1">
+                        <list string="Overtime Records" decoration-success="state == 'approved'" decoration-info="state == 'paid'">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="actual_hours" widget="float_time"/>
+                            <field name="overtime_hours" widget="float_time"/>
+                            <field name="overtime_type" widget="badge"/>
+                            <field name="rate_multiplier"/>
+                            <field name="payable_hours" widget="float_time"/>
+                            <field name="state" widget="badge"/>
+                            <field name="is_paid" widget="boolean_toggle"/>
+                            <field name="paid_date" optional="show"/>
+                        </list>
+                    </field>
+
+                    <separator string="Settled Absenteeism Records"/>
+                    <field name="absenteeism_ids" readonly="1">
+                        <list string="Absenteeism Records" decoration-danger="state == 'approved'" decoration-warning="state == 'excused'" decoration-info="state == 'paid'">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="absent_days"/>
+                            <field name="working_hours_lost" widget="float_time" string="Hours Lost"/>
+                            <field name="state" widget="badge"/>
+                            <field name="is_paid" widget="boolean_toggle"/>
+                            <field name="paid_date" optional="show"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit Payslip Tree View: Optional Settled column -->
+    <record id="view_hr_payslip_tree_inherit_zkteco" model="ir.ui.view">
+        <field name="name">hr.payslip.tree.inherit.zkteco</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="attendance_settled" optional="show" widget="boolean_toggle"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record id="view_employee_form_inherit_zkteco" model="ir.ui.view">
+        <field name="name">hr.employee.form.inherit.zkteco</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <!-- Stat Buttons for Biometric Punches and Shift Rosters -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button class="oe_stat_button" name="action_view_biometric_logs" type="object" icon="fa-fingerprint">
+                    <field string="Device Punches" name="zk_log_count" widget="statinfo"/>
+                </button>
+                <button class="oe_stat_button" name="action_view_shift_schedules" type="object" icon="fa-calendar" invisible="has_shift == False">
+                    <field string="Shift Rosters" name="shift_schedule_count" widget="statinfo"/>
+                </button>
+            </xpath>
+
+            <!-- Biometric Settings & Shift Assignment Page -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Biometric &amp; Work Policy" name="zkteco_biometric">
+                    <group>
+                        <group string="Regular Work Policy">
+                            <field name="work_policy_id" placeholder="Select Company Work Policy..."/>
+                        </group>
+                        <group string="Shift Rotation (Optional)">
+                            <field name="has_shift" widget="boolean_toggle"/>
+                            <field name="shift_group_id" invisible="has_shift == False" required="has_shift == True"/>
+                            <field name="current_shift_id" invisible="has_shift == False"/>
+                        </group>
+                    </group>
+                    <group string="Biometric Terminal Identification">
+                        <group>
+                            <field name="zk_enabled" widget="boolean_toggle"/>
+                            <field name="zk_user_id" placeholder="e.g. 101, 1002"/>
+                        </group>
+                        <group>
+                            <field name="zk_device_ids" widget="many2many_tags" placeholder="Authorized Terminals..."/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

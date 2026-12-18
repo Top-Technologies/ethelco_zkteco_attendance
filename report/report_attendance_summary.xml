@@ -1,0 +1,106 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <template id="report_attendance_summary_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page" style="font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; color: #333;">
+                    <div class="row mt-3 mb-4">
+                        <div class="col-12 text-center">
+                            <h2 style="font-weight: 700; color: #2C3E50; margin-bottom: 5px;">Biometric Attendance &amp; OT Summary Report</h2>
+                            <p style="color: #7F8C8D; font-size: 14px;">
+                                Period: <strong><span t-esc="wizard.start_date"/></strong> to <strong><span t-esc="wizard.end_date"/></strong>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- KPI Summary Cards -->
+                    <div class="row mb-4">
+                        <div class="col-4">
+                            <div style="border: 1px solid #BDC3C7; border-radius: 6px; padding: 12px; background-color: #F8F9F9; text-align: center;">
+                                <div style="font-size: 11px; text-transform: uppercase; color: #7F8C8D; font-weight: 600;">Total Worked Hours</div>
+                                <div style="font-size: 20px; font-weight: 700; color: #2980B9; margin-top: 4px;">
+                                    <span t-esc="'%.2f' % total_hours_all"/> hrs
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div style="border: 1px solid #BDC3C7; border-radius: 6px; padding: 12px; background-color: #F8F9F9; text-align: center;">
+                                <div style="font-size: 11px; text-transform: uppercase; color: #7F8C8D; font-weight: 600;">Total Overtime (OT)</div>
+                                <div style="font-size: 20px; font-weight: 700; color: #27AE60; margin-top: 4px;">
+                                    <span t-esc="'%.2f' % total_ot_all"/> hrs
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div style="border: 1px solid #BDC3C7; border-radius: 6px; padding: 12px; background-color: #F8F9F9; text-align: center;">
+                                <div style="font-size: 11px; text-transform: uppercase; color: #7F8C8D; font-weight: 600;">Unexcused Absences</div>
+                                <div style="font-size: 20px; font-weight: 700; color: #E74C3C; margin-top: 4px;">
+                                    <span t-esc="total_absent_all"/> days
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Breakdown Table -->
+                    <table class="table table-sm table-striped" style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                        <thead style="background-color: #2C3E50; color: #FFFFFF;">
+                            <tr>
+                                <th style="padding: 8px; border: 1px solid #34495E;">Employee</th>
+                                <th style="padding: 8px; border: 1px solid #34495E; text-align: center;">Device PIN</th>
+                                <th style="padding: 8px; border: 1px solid #34495E;">Department</th>
+                                <th style="padding: 8px; border: 1px solid #34495E; text-align: center;">Days Present</th>
+                                <th style="padding: 8px; border: 1px solid #34495E; text-align: right;">Worked Hours</th>
+                                <th style="padding: 8px; border: 1px solid #34495E; text-align: right;">Overtime (OT)</th>
+                                <th style="padding: 8px; border: 1px solid #34495E; text-align: center;">Absences</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="summary_data" t-as="row">
+                                <tr>
+                                    <td style="padding: 6px 8px; border: 1px solid #ECF0F1;">
+                                        <strong><span t-esc="row['employee_name']"/></strong>
+                                    </td>
+                                    <td style="padding: 6px 8px; border: 1px solid #ECF0F1; text-align: center;">
+                                        <span class="badge badge-secondary" t-esc="row['zk_pin']"/>
+                                    </td>
+                                    <td style="padding: 6px 8px; border: 1px solid #ECF0F1;">
+                                        <span t-esc="row['department']"/>
+                                    </td>
+                                    <td style="padding: 6px 8px; border: 1px solid #ECF0F1; text-align: center;">
+                                        <span t-esc="row['present_days']"/>
+                                    </td>
+                                    <td style="padding: 6px 8px; border: 1px solid #ECF0F1; text-align: right;">
+                                        <span t-esc="'%.2f' % row['worked_hours']"/> h
+                                    </td>
+                                    <td style="padding: 6px 8px; border: 1px solid #ECF0F1; text-align: right; color: #27AE60; font-weight: 600;">
+                                        <span t-esc="'%.2f' % row['ot_hours']"/> h
+                                    </td>
+                                    <td style="padding: 6px 8px; border: 1px solid #ECF0F1; text-align: center; color: #E74C3C; font-weight: 600;">
+                                        <span t-esc="row['absent_days']"/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <t t-if="not summary_data">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted" style="padding: 20px;">
+                                        No attendance, overtime, or absence records found for the selected period.
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                        <t t-if="summary_data">
+                            <tfoot style="background-color: #EAEDED; font-weight: bold;">
+                                <tr>
+                                    <td colspan="4" style="padding: 8px; text-align: right;">Total:</td>
+                                    <td style="padding: 8px; text-align: right;"><span t-esc="'%.2f' % total_hours_all"/> h</td>
+                                    <td style="padding: 8px; text-align: right; color: #27AE60;"><span t-esc="'%.2f' % total_ot_all"/> h</td>
+                                    <td style="padding: 8px; text-align: center; color: #E74C3C;"><span t-esc="total_absent_all"/></td>
+                                </tr>
+                            </tfoot>
+                        </t>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

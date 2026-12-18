@@ -1,0 +1,377 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- ======================================================== -->
+    <!-- SERVER ACTIONS: MULTI-SELECT ON LIST VIEWS               -->
+    <!-- ======================================================== -->
+    <record id="action_server_manager_approve_ot" model="ir.actions.server">
+        <field name="name">Manager Approve Selected Overtime</field>
+        <field name="model_id" ref="model_zk_overtime"/>
+        <field name="binding_model_id" ref="model_zk_overtime"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_manager_approve()</field>
+    </record>
+
+    <record id="action_server_refuse_ot" model="ir.actions.server">
+        <field name="name">Refuse Selected Overtime</field>
+        <field name="model_id" ref="model_zk_overtime"/>
+        <field name="binding_model_id" ref="model_zk_overtime"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_refuse()</field>
+    </record>
+
+    <record id="action_server_manager_approve_absent" model="ir.actions.server">
+        <field name="name">Approve Selected Absent Hours</field>
+        <field name="model_id" ref="model_zk_absenteeism"/>
+        <field name="binding_model_id" ref="model_zk_absenteeism"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_manager_approve()</field>
+    </record>
+
+    <record id="action_server_excuse_absent" model="ir.actions.server">
+        <field name="name">Mark Selected Excused</field>
+        <field name="model_id" ref="model_zk_absenteeism"/>
+        <field name="binding_model_id" ref="model_zk_absenteeism"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_mark_excused()</field>
+    </record>
+
+    <record id="action_server_refuse_absent" model="ir.actions.server">
+        <field name="name">Refuse Selected Absent Hours</field>
+        <field name="model_id" ref="model_zk_absenteeism"/>
+        <field name="binding_model_id" ref="model_zk_absenteeism"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_refuse()</field>
+    </record>
+
+    <!-- ======================================================== -->
+    <!-- APPROVAL SECTION: EMPLOYEE KANBAN VIEW                   -->
+    <!-- ======================================================== -->
+    <record id="view_zk_attendance_approval_kanban" model="ir.ui.view">
+        <field name="name">zk.attendance.approval.kanban</field>
+        <field name="model">hr.employee</field>
+        <field name="arch" type="xml">
+            <kanban class="o_hr_employee_kanban" create="false" edit="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="job_id"/>
+                <field name="parent_id"/>
+                <field name="image_128"/>
+                <field name="pending_ot_count"/>
+                <field name="pending_ot_hours"/>
+                <field name="pending_absent_count"/>
+                <field name="pending_absent_hours"/>
+                <field name="total_late_days"/>
+                <field name="total_late_minutes"/>
+                <field name="has_pending_approvals"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click o_kanban_record_has_image_fill o_hr_kanban_record">
+                            <field name="image_1024" class="o_kanban_image_fill_left d-block" widget="background_image" options="{'zoom': true, 'zoom_delay': 1000}"/>
+                            <div class="oe_kanban_details">
+                                <div class="o_kanban_record_top">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title font-weight-bold">
+                                            <field name="name"/>
+                                        </strong>
+                                        <span class="text-muted"><field name="job_id"/></span>
+                                        <span class="text-muted"><field name="department_id"/></span>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <t t-if="record.pending_ot_count.raw_value &gt; 0">
+                                        <span class="badge badge-warning mr-1 p-1">
+                                            <i class="fa fa-clock-o mr-1"/>
+                                            <t t-esc="record.pending_ot_count.raw_value"/> OT (<t t-esc="record.pending_ot_hours.value"/>h)
+                                        </span>
+                                    </t>
+                                    <t t-if="record.pending_absent_count.raw_value &gt; 0">
+                                        <span class="badge badge-danger mr-1 p-1">
+                                            <i class="fa fa-calendar-times-o mr-1"/>
+                                            <t t-esc="record.pending_absent_count.raw_value"/> Absent (<t t-esc="record.pending_absent_hours.value"/>h)
+                                        </span>
+                                    </t>
+                                    <t t-if="record.total_late_days.raw_value &gt; 0">
+                                        <span class="badge badge-info p-1">
+                                            <i class="fa fa-exclamation-circle mr-1"/>
+                                            <t t-esc="record.total_late_days.raw_value"/> Late (<t t-esc="record.total_late_minutes.raw_value"/>m)
+                                        </span>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ======================================================== -->
+    <!-- APPROVAL SECTION: EMPLOYEE TREE VIEW                     -->
+    <!-- ======================================================== -->
+    <record id="view_zk_attendance_approval_tree" model="ir.ui.view">
+        <field name="name">zk.attendance.approval.tree</field>
+        <field name="model">hr.employee</field>
+        <field name="arch" type="xml">
+            <list string="Employees Awaiting Approval" decoration-danger="pending_absent_count &gt; 0" decoration-warning="pending_ot_count &gt; 0" create="false" edit="false">
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="parent_id" string="Manager"/>
+                <field name="pending_ot_count" string="Pending OT Records"/>
+                <field name="pending_ot_hours" widget="float_time" string="Pending OT Hours" decoration-warning="pending_ot_hours &gt; 0"/>
+                <field name="pending_absent_count" string="Pending Absent Days"/>
+                <field name="pending_absent_hours" widget="float_time" string="Pending Absent Hours" decoration-danger="pending_absent_hours &gt; 0"/>
+                <field name="total_late_days" string="Late Days"/>
+                <field name="total_late_minutes" string="Total Late (Mins)"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ======================================================== -->
+    <!-- APPROVAL SECTION: EMPLOYEE DETAIL & REVIEW FORM VIEW     -->
+    <!-- ======================================================== -->
+    <record id="view_zk_attendance_approval_form" model="ir.ui.view">
+        <field name="name">zk.attendance.approval.form</field>
+        <field name="model">hr.employee</field>
+        <field name="arch" type="xml">
+            <form string="Attendance &amp; Overtime Approvals" create="false" edit="true">
+                <header>
+                    <field name="has_pending_approvals" invisible="1"/>
+                    <field name="pending_ot_count" invisible="1"/>
+                    <field name="pending_absent_count" invisible="1"/>
+                    <field name="total_late_days" invisible="1"/>
+                    <button name="action_approve_all_pending_ot" string="Approve All Pending OT" type="object" class="btn-success" icon="fa-check" invisible="pending_ot_count == 0"/>
+                    <button name="action_approve_all_pending_absent" string="Approve All Absent Hours" type="object" class="btn-primary" icon="fa-check-circle" invisible="pending_absent_count == 0"/>
+                    <button name="action_approve_all_pending" string="Approve Everything" type="object" class="btn-outline-success font-weight-bold" icon="fa-thumbs-up" invisible="has_pending_approvals == False"/>
+                    <button name="action_reject_all_pending" string="Reject All" type="object" class="btn-outline-danger" icon="fa-times" confirm="Are you sure you want to refuse all pending items for this employee?" invisible="has_pending_approvals == False"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_pending_ot" type="object" class="oe_stat_button" icon="fa-clock-o" invisible="pending_ot_count == 0">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="pending_ot_hours" widget="float_time"/></span>
+                                <span class="o_stat_text">Pending OT (<field name="pending_ot_count"/>)</span>
+                            </div>
+                        </button>
+                        <button name="action_view_pending_absent" type="object" class="oe_stat_button" icon="fa-calendar-times-o" invisible="pending_absent_count == 0">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="pending_absent_hours" widget="float_time"/></span>
+                                <span class="o_stat_text">Pending Absent (<field name="pending_absent_count"/>)</span>
+                            </div>
+                        </button>
+                        <button name="action_view_late_attendances" type="object" class="oe_stat_button" icon="fa-exclamation-triangle" invisible="total_late_days == 0">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value"><field name="total_late_minutes"/> m</span>
+                                <span class="o_stat_text">Late (<field name="total_late_days"/> days)</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <h1 class="d-flex">
+                            <field name="name" readonly="1"/>
+                        </h1>
+                        <h2>
+                            <field name="job_title" placeholder="Job Title" readonly="1"/>
+                        </h2>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="department_id" readonly="1"/>
+                            <field name="parent_id" string="Direct Manager" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="work_policy_id" readonly="1"/>
+                            <field name="has_shift" readonly="1"/>
+                            <field name="current_shift_id" readonly="1" invisible="has_shift == False"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- TAB 1: PENDING OVERTIME (EDITABLE RATES & MULTIPLIERS + INLINE BUTTONS) -->
+                        <page string="Pending Overtime (OT)" name="tab_pending_ot" badge="pending_ot_count">
+                            <div class="alert alert-info" role="alert" invisible="pending_ot_count &gt; 0">
+                                <i class="fa fa-info-circle mr-1"/> No pending overtime records awaiting manager approval for this employee.
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2" invisible="pending_ot_count == 0">
+                                <span class="text-muted font-italic">Select individual days to approve/reject inline, or open the full list for multi-select:</span>
+                                <button name="action_view_pending_ot" type="object" string="Multi-Select &amp; Batch Actions" class="btn btn-outline-primary btn-sm" icon="fa-tasks"/>
+                            </div>
+                            <field name="pending_overtime_ids" invisible="pending_ot_count == 0">
+                                <list string="Pending Overtime" editable="bottom">
+                                    <field name="name" readonly="1"/>
+                                    <field name="date" readonly="1"/>
+                                    <field name="shift_id" readonly="1" optional="show"/>
+                                    <field name="actual_hours" widget="float_time" readonly="1"/>
+                                    <field name="standard_hours" widget="float_time" readonly="1"/>
+                                    <field name="overtime_hours" widget="float_time" readonly="1"/>
+                                    <field name="overtime_type" required="1"/>
+                                    <field name="rate_multiplier" required="1"/>
+                                    <field name="payable_hours" widget="float_time" readonly="1"/>
+                                    <button name="action_manager_approve" string="Approve" type="object" icon="fa-check" class="btn-success"/>
+                                    <button name="action_refuse" string="Reject" type="object" icon="fa-times" class="btn-danger"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- TAB 2: PENDING ABSENTEEISM (EDITABLE HOURS + INLINE BUTTONS) -->
+                        <page string="Pending Absenteeism" name="tab_pending_absent" badge="pending_absent_count">
+                            <div class="alert alert-info" role="alert" invisible="pending_absent_count &gt; 0">
+                                <i class="fa fa-info-circle mr-1"/> No pending absenteeism records awaiting manager approval for this employee.
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2" invisible="pending_absent_count == 0">
+                                <span class="text-muted font-italic">Review absent hours and approve, excuse, or reject inline, or open list for multi-select:</span>
+                                <button name="action_view_pending_absent" type="object" string="Multi-Select &amp; Batch Actions" class="btn btn-outline-primary btn-sm" icon="fa-tasks"/>
+                            </div>
+                            <field name="pending_absenteeism_ids" invisible="pending_absent_count == 0">
+                                <list string="Pending Absenteeism" editable="bottom">
+                                    <field name="name" readonly="1"/>
+                                    <field name="date" readonly="1"/>
+                                    <field name="absent_days"/>
+                                    <field name="working_hours_lost" widget="float_time" string="Hours Lost"/>
+                                    <field name="reason" placeholder="Reason / notes..."/>
+                                    <button name="action_manager_approve" string="Approve (Unexcused)" type="object" icon="fa-check" class="btn-success"/>
+                                    <button name="action_mark_excused" string="Mark Excused" type="object" icon="fa-check-circle" class="btn-warning"/>
+                                    <button name="action_refuse" string="Reject" type="object" icon="fa-times" class="btn-danger"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- TAB 3: LATE ARRIVALS & ATTENDANCE PUNCHES -->
+                        <page string="Late Arrivals &amp; Attendance Logs" name="tab_late_attendance" badge="total_late_days">
+                            <div class="alert alert-info" role="alert" invisible="total_late_days &gt; 0">
+                                <i class="fa fa-info-circle mr-1"/> No late check-ins recorded for this employee.
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2" invisible="total_late_days == 0">
+                                <span class="text-muted font-italic">Detailed history of late check-ins and arrival delays:</span>
+                                <button name="action_view_late_attendances" type="object" string="Open Full Late Log" class="btn btn-outline-secondary btn-sm" icon="fa-list"/>
+                            </div>
+                            <field name="late_attendance_ids" readonly="1">
+                                <list string="Late Attendances" decoration-danger="late_minutes &gt; 15" decoration-warning="late_minutes &gt; 0">
+                                    <field name="check_in"/>
+                                    <field name="check_out"/>
+                                    <field name="worked_hours" widget="float_time"/>
+                                    <field name="attendance_status" widget="badge"/>
+                                    <field name="shift_id" optional="show"/>
+                                    <field name="late_minutes" decoration-danger="late_minutes &gt; 15" decoration-warning="late_minutes &gt; 0"/>
+                                    <field name="overtime_hours" widget="float_time"/>
+                                    <field name="punch_source" widget="badge" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- TAB 4: ALL OVERTIME HISTORY -->
+                        <page string="All Overtime History" name="tab_all_ot">
+                            <field name="all_overtime_ids" readonly="1">
+                                <list string="All Overtime" decoration-success="state == 'approved'" decoration-warning="state in ('to_approve_manager', 'to_approve_hr')" decoration-danger="state == 'refused'" decoration-info="state == 'paid'">
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="shift_id" optional="show"/>
+                                    <field name="overtime_hours" widget="float_time"/>
+                                    <field name="overtime_type" widget="badge"/>
+                                    <field name="rate_multiplier"/>
+                                    <field name="payable_hours" widget="float_time"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="payslip_id" optional="show"/>
+                                    <field name="manager_approved_by" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- TAB 5: ALL ABSENTEEISM HISTORY -->
+                        <page string="All Absenteeism History" name="tab_all_absent">
+                            <field name="all_absenteeism_ids" readonly="1">
+                                <list string="All Absenteeism" decoration-danger="state == 'approved'" decoration-warning="state == 'excused'" decoration-success="state == 'leave'" decoration-info="state == 'paid'">
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="absent_days"/>
+                                    <field name="working_hours_lost" widget="float_time"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="payslip_id" optional="show"/>
+                                    <field name="manager_approved_by" optional="show"/>
+                                    <field name="reason" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ======================================================== -->
+    <!-- APPROVAL SECTION: SEARCH VIEW                            -->
+    <!-- ======================================================== -->
+    <record id="view_zk_attendance_approval_search" model="ir.ui.view">
+        <field name="name">zk.attendance.approval.search</field>
+        <field name="model">hr.employee</field>
+        <field name="arch" type="xml">
+            <search string="Search Approvals">
+                <field name="name" string="Employee"/>
+                <field name="department_id"/>
+                <field name="parent_id" string="Manager"/>
+
+                <filter string="Needs Approval" name="pending_approvals" domain="[('has_pending_approvals', '=', True)]"/>
+                <filter string="Has Pending Overtime" name="pending_ot" domain="[('pending_ot_count', '&gt;', 0)]"/>
+                <filter string="Has Pending Absenteeism" name="pending_absent" domain="[('pending_absent_count', '&gt;', 0)]"/>
+                <filter string="Has Late Check-Ins" name="has_late" domain="[('total_late_days', '&gt;', 0)]"/>
+                <separator/>
+                <filter string="My Team (Subordinates)" name="my_team" domain="['|', ('parent_id.user_id', '=', uid), ('department_id.manager_id.user_id', '=', uid)]"/>
+                <filter string="All Employees" name="all_employees" domain="[(1, '=', 1)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Manager" name="group_manager" context="{'group_by': 'parent_id'}"/>
+                    <filter string="Job Title" name="group_job" context="{'group_by': 'job_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ======================================================== -->
+    <!-- APPROVAL SECTION: WINDOW ACTION                          -->
+    <!-- ======================================================== -->
+    <record id="action_zk_attendance_approval" model="ir.actions.act_window">
+        <field name="name">Attendance &amp; Overtime Approvals</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_zk_attendance_approval_search"/>
+        <field name="context">{'search_default_my_team': 1, 'search_default_pending_approvals': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No pending approvals found!
+            </p>
+            <p>
+                All employee overtime, absent hours, and attendance logs are up to date and reviewed.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_zk_attendance_approval_kanban_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_zk_attendance_approval_kanban"/>
+        <field name="act_window_id" ref="action_zk_attendance_approval"/>
+    </record>
+
+    <record id="action_zk_attendance_approval_tree_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_zk_attendance_approval_tree"/>
+        <field name="act_window_id" ref="action_zk_attendance_approval"/>
+    </record>
+
+    <record id="action_zk_attendance_approval_form_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_zk_attendance_approval_form"/>
+        <field name="act_window_id" ref="action_zk_attendance_approval"/>
+    </record>
+</odoo>

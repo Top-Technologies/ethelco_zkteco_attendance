@@ -1,0 +1,136 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <data noupdate="1">
+        <!-- Sequence for Overtime Reference -->
+        <record id="seq_zk_overtime" model="ir.sequence">
+            <field name="name">Overtime Reference</field>
+            <field name="code">zk.overtime</field>
+            <field name="prefix">OT/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Sequence for Absenteeism Reference -->
+        <record id="seq_zk_absenteeism" model="ir.sequence">
+            <field name="name">Absenteeism Reference</field>
+            <field name="code">zk.absenteeism</field>
+            <field name="prefix">ABS/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Scheduled Action: Auto Download Biometric Attendance (Every 15 min) -->
+        <record id="cron_fetch_ethelco_zkteco_attendance" model="ir.cron">
+            <field name="name">Biometric Attendance: Auto-Fetch Device Punches</field>
+            <field name="model_id" ref="model_zk_device"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_fetch_attendance_all_devices()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">15</field>
+            <field name="interval_type">minutes</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- Scheduled Action: Compute Daily OT and Absenteeism (Daily) -->
+        <record id="cron_compute_daily_ot_absenteeism" model="ir.cron">
+            <field name="name">Biometric Attendance: Daily OT and Absenteeism Calculation</field>
+            <field name="model_id" ref="model_zk_absenteeism"/>
+            <field name="state">code</field>
+            <field name="code">
+model.action_generate_daily_absenteeism()
+env['zk.overtime'].action_generate_daily_overtime()
+            </field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- Scheduled Action: Automatic Weekly Shift Rotation (Daily Check) -->
+        <record id="cron_weekly_shift_rotation" model="ir.cron">
+            <field name="name">Biometric Attendance: Automatic Weekly Shift Rotation</field>
+            <field name="model_id" ref="model_zk_shift_group"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_rotate_weekly_shifts()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- Default Shift: Day Shift (08:00 - 17:00, OT 17:00) -->
+        <record id="shift_day_standard" model="zk.shift">
+            <field name="name">Day Shift (08:00 - 17:00)</field>
+            <field name="code">DAY</field>
+            <field name="shift_type">day</field>
+            <field name="work_begins">8.0</field>
+            <field name="work_ends">17.0</field>
+            <field name="ot_begins">17.0</field>
+            <field name="standard_hours">8.0</field>
+            <field name="break_duration">1.0</field>
+            <field name="grace_period_late">15</field>
+            <field name="grace_period_early_exit">15</field>
+            <field name="color">4</field>
+        </record>
+
+        <!-- Default Shift: Night Shift (20:00 - 05:00, OT 05:00) -->
+        <record id="shift_night_standard" model="zk.shift">
+            <field name="name">Night Shift (20:00 - 05:00)</field>
+            <field name="code">NIGHT</field>
+            <field name="shift_type">night</field>
+            <field name="work_begins">20.0</field>
+            <field name="work_ends">5.0</field>
+            <field name="ot_begins">5.0</field>
+            <field name="is_night_shift" eval="True"/>
+            <field name="standard_hours">8.0</field>
+            <field name="break_duration">1.0</field>
+            <field name="grace_period_late">15</field>
+            <field name="grace_period_early_exit">15</field>
+            <field name="color">2</field>
+        </record>
+
+        <!-- Default Regular Work Policy: Standard Company Work Policy -->
+        <record id="work_policy_standard_rotation" model="zk.work.policy">
+            <field name="name">Standard Company Work Policy</field>
+            <field name="code">POL-REG-01</field>
+            <field name="work_begins">8.0</field>
+            <field name="work_ends">17.0</field>
+            <field name="ot_begins">17.0</field>
+            <field name="standard_hours">8.0</field>
+            <field name="break_duration">1.0</field>
+            <field name="grace_period_late">15</field>
+            <field name="grace_period_early_exit">15</field>
+            <field name="min_punch_interval">5</field>
+            <field name="auto_close_unclosed_hours">12.0</field>
+            <field name="enable_overtime" eval="True"/>
+            <field name="ot_rate_day">1.5</field>
+            <field name="ot_rate_night">1.75</field>
+            <field name="ot_rate_weekend">2.0</field>
+            <field name="ot_rate_holiday">2.5</field>
+            <field name="description">Standard company work policy for regular staff: Work begins 08:00, Work ends 17:00, Overtime begins 17:00.</field>
+        </record>
+
+        <!-- Shift Group A (Day Team) -->
+        <record id="group_shift_alpha" model="zk.shift.group">
+            <field name="name">Shift Group A (Day Team)</field>
+            <field name="current_shift_id" ref="shift_day_standard"/>
+            <field name="next_shift_id" ref="shift_night_standard"/>
+            <field name="auto_rotation" eval="True"/>
+            <field name="rotation_interval">weekly</field>
+            <field name="rotation_weekday">0</field>
+            <field name="notes">Team Alpha starting on Day shift, rotating to Night shift.</field>
+        </record>
+
+        <!-- Shift Group B (Night Team) -->
+        <record id="group_shift_beta" model="zk.shift.group">
+            <field name="name">Shift Group B (Night Team)</field>
+            <field name="current_shift_id" ref="shift_night_standard"/>
+            <field name="next_shift_id" ref="shift_day_standard"/>
+            <field name="paired_group_id" ref="group_shift_alpha"/>
+            <field name="auto_rotation" eval="True"/>
+            <field name="rotation_interval">weekly</field>
+            <field name="rotation_weekday">0</field>
+            <field name="notes">Team Beta starting on Night shift, rotating to Day shift. Paired with Group A.</field>
+        </record>
+    </data>
+</odoo>

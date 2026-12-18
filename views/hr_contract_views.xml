@@ -1,0 +1,188 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- Contract History Form View: Attendance Summary Tab -->
+    <record id="hr_contract_history_view_form_inherit_zkteco" model="ir.ui.view">
+        <field name="name">hr.contract.history.form.inherit.zkteco</field>
+        <field name="model">hr.contract.history</field>
+        <field name="inherit_id" ref="hr_contract.hr_contract_history_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='contract_others']" position="after">
+                <page string="Attendance Summary" name="attendance_summary">
+                    <group>
+                        <group string="Approved Overtime (OT)">
+                            <field name="total_overtime_hours" widget="float_time" class="oe_subtotal_footer_separator font-weight-bold text-primary"/>
+                            <field name="total_payable_ot_hours" widget="float_time" class="font-weight-bold text-success"/>
+                            <field name="ot_weekday_hours" widget="float_time"/>
+                            <field name="ot_weekend_hours" widget="float_time"/>
+                            <field name="ot_night_hours" widget="float_time"/>
+                            <field name="ot_holiday_hours" widget="float_time"/>
+                        </group>
+                        <group string="Approved Absenteeism">
+                            <field name="total_absent_days"/>
+                            <field name="total_absent_hours" widget="float_time" class="oe_subtotal_footer_separator font-weight-bold text-danger"/>
+                            <field name="unexcused_absent_hours" widget="float_time"/>
+                            <field name="excused_absent_hours" widget="float_time"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="WORKING BASIS &amp; RATE">
+                            <field name="monthly_working_hours"/>
+                            <field name="base_hourly_rate"/>
+                        </group>
+                        <group string="CALCULATED MONTHLY TOTALS">
+                            <field name="total_overtime_payment"/>
+                            <field name="total_absent_deduction"/>
+                        </group>
+                    </group>
+
+                    <separator string="Approved Overtime Details"/>
+                    <field name="approved_overtime_ids" readonly="1">
+                        <list string="Approved Overtime" decoration-success="state == 'approved'" decoration-warning="state == 'to_approve_hr'">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="shift_id" optional="show"/>
+                            <field name="actual_hours" widget="float_time"/>
+                            <field name="overtime_hours" widget="float_time"/>
+                            <field name="overtime_type" widget="badge"/>
+                            <field name="rate_multiplier"/>
+                            <field name="payable_hours" widget="float_time"/>
+                            <field name="manager_approved_by"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+
+                    <separator string="Approved Absenteeism Details"/>
+                    <field name="approved_absenteeism_ids" readonly="1">
+                        <list string="Approved Absenteeism" decoration-danger="state == 'approved'" decoration-warning="state == 'excused'">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="absent_days"/>
+                            <field name="working_hours_lost" widget="float_time" string="Hours Lost"/>
+                            <field name="state" widget="badge"/>
+                            <field name="manager_approved_by"/>
+                            <field name="reason" optional="show"/>
+                        </list>
+                    </field>
+
+                    <separator string="Settled in Payroll History (Paid)"/>
+                    <field name="settled_overtime_ids" readonly="1">
+                        <list string="Settled Overtime History" decoration-info="state == 'paid'">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="overtime_hours" widget="float_time"/>
+                            <field name="payable_hours" widget="float_time"/>
+                            <field name="payslip_id"/>
+                            <field name="paid_date"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                    <field name="settled_absenteeism_ids" readonly="1">
+                        <list string="Settled Absenteeism History" decoration-info="state == 'paid'">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="absent_days"/>
+                            <field name="working_hours_lost" widget="float_time" string="Hours Lost"/>
+                            <field name="payslip_id"/>
+                            <field name="paid_date"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Contract Form View: Attendance Summary Tab -->
+    <record id="hr_contract_view_form_inherit_zkteco" model="ir.ui.view">
+        <field name="name">hr.contract.form.inherit.zkteco</field>
+        <field name="model">hr.contract</field>
+        <field name="inherit_id" ref="hr_contract.hr_contract_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Attendance Summary" name="attendance_summary">
+                    <group>
+                        <group string="Approved Overtime (OT)">
+                            <field name="total_overtime_hours" widget="float_time" class="oe_subtotal_footer_separator font-weight-bold text-primary"/>
+                            <field name="total_payable_ot_hours" widget="float_time" class="font-weight-bold text-success"/>
+                            <field name="ot_weekday_hours" widget="float_time"/>
+                            <field name="ot_weekend_hours" widget="float_time"/>
+                            <field name="ot_night_hours" widget="float_time"/>
+                            <field name="ot_holiday_hours" widget="float_time"/>
+                        </group>
+                        <group string="Approved Absenteeism">
+                            <field name="total_absent_days"/>
+                            <field name="total_absent_hours" widget="float_time" class="oe_subtotal_footer_separator font-weight-bold text-danger"/>
+                            <field name="unexcused_absent_hours" widget="float_time"/>
+                            <field name="excused_absent_hours" widget="float_time"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="WORKING BASIS &amp; RATE">
+                            <field name="monthly_working_hours"/>
+                            <field name="base_hourly_rate"/>
+                        </group>
+                        <group string="CALCULATED MONTHLY TOTALS">
+                            <field name="total_overtime_payment"/>
+                            <field name="total_absent_deduction"/>
+                        </group>
+                    </group>
+
+                    <separator string="Approved Overtime Details"/>
+                    <field name="approved_overtime_ids" readonly="1">
+                        <list string="Approved Overtime" decoration-success="state == 'approved'" decoration-warning="state == 'to_approve_hr'">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="shift_id" optional="show"/>
+                            <field name="actual_hours" widget="float_time"/>
+                            <field name="overtime_hours" widget="float_time"/>
+                            <field name="overtime_type" widget="badge"/>
+                            <field name="rate_multiplier"/>
+                            <field name="payable_hours" widget="float_time"/>
+                            <field name="manager_approved_by"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+
+                    <separator string="Approved Absenteeism Details"/>
+                    <field name="approved_absenteeism_ids" readonly="1">
+                        <list string="Approved Absenteeism" decoration-danger="state == 'approved'" decoration-warning="state == 'excused'">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="absent_days"/>
+                            <field name="working_hours_lost" widget="float_time" string="Hours Lost"/>
+                            <field name="state" widget="badge"/>
+                            <field name="manager_approved_by"/>
+                            <field name="reason" optional="show"/>
+                        </list>
+                    </field>
+
+                    <separator string="Settled in Payroll History (Paid)"/>
+                    <field name="settled_overtime_ids" readonly="1">
+                        <list string="Settled Overtime History" decoration-info="state == 'paid'">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="overtime_hours" widget="float_time"/>
+                            <field name="payable_hours" widget="float_time"/>
+                            <field name="payslip_id"/>
+                            <field name="paid_date"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                    <field name="settled_absenteeism_ids" readonly="1">
+                        <list string="Settled Absenteeism History" decoration-info="state == 'paid'">
+                            <field name="name"/>
+                            <field name="date"/>
+                            <field name="absent_days"/>
+                            <field name="working_hours_lost" widget="float_time" string="Hours Lost"/>
+                            <field name="payslip_id"/>
+                            <field name="paid_date"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

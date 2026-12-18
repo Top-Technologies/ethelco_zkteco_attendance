@@ -1,0 +1,170 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- Absenteeism Tree View -->
+    <record id="view_zk_absenteeism_tree" model="ir.ui.view">
+        <field name="name">zk.absenteeism.tree</field>
+        <field name="model">zk.absenteeism</field>
+        <field name="arch" type="xml">
+            <list string="Absenteeism Records" decoration-info="state == 'to_approve'" decoration-danger="state == 'approved'" decoration-warning="state == 'excused'" decoration-success="state == 'leave'" decoration-muted="state in ('draft', 'refused', 'paid')">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="date"/>
+                <field name="absent_days"/>
+                <field name="hours_per_day" optional="hide"/>
+                <field name="working_hours_lost" widget="float_time" string="Hours Lost"/>
+                <field name="state" widget="badge" decoration-info="state == 'to_approve'" decoration-danger="state == 'approved'" decoration-warning="state == 'excused'" decoration-success="state == 'leave'" decoration-muted="state in ('draft', 'refused')"/>
+                <field name="manager_approved_by" optional="show"/>
+                <field name="reason" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Absenteeism Form View -->
+    <record id="view_zk_absenteeism_form" model="ir.ui.view">
+        <field name="name">zk.absenteeism.form</field>
+        <field name="model">zk.absenteeism</field>
+        <field name="arch" type="xml">
+            <form string="Absenteeism Record">
+                <header>
+                    <button name="action_submit" string="Submit for Approval" type="object" class="btn-primary" icon="fa-paper-plane" invisible="state not in ['draft']"/>
+                    <button name="action_manager_approve" string="Approve Absent Hours" type="object" class="btn-success" icon="fa-check" groups="hr_attendance.group_hr_attendance_officer,ethelco_zkteco_attendance.group_zkteco_user" invisible="state not in ['to_approve']"/>
+                    <button name="action_mark_excused" string="Mark Excused" type="object" class="btn-warning" icon="fa-check-circle" groups="ethelco_zkteco_attendance.group_zkteco_manager" invisible="state not in ['to_approve', 'approved']"/>
+                    <button name="action_refuse" string="Refuse" type="object" class="btn-danger" icon="fa-times" groups="ethelco_zkteco_attendance.group_zkteco_manager" invisible="state not in ['to_approve']"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" groups="ethelco_zkteco_attendance.group_zkteco_manager" invisible="state not in ['refused']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_approve,approved,excused,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Employee &amp; Timing">
+                            <field name="employee_id" readonly="state not in ('draft', 'to_approve')"/>
+                            <field name="department_id"/>
+                            <field name="manager_id"/>
+                            <field name="date" readonly="state not in ('draft', 'to_approve')"/>
+                        </group>
+                        <group string="Absence Duration (8h/Day Mon-Fri Standard)">
+                            <field name="absent_days" readonly="state not in ('draft', 'to_approve')"/>
+                            <field name="hours_per_day" readonly="state not in ('draft', 'to_approve')"/>
+                            <field name="working_hours_lost" widget="float_time" readonly="state not in ('draft', 'to_approve')"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <group string="Manager Approval Details">
+                        <group>
+                            <field name="manager_approved_by"/>
+                            <field name="manager_approval_date"/>
+                        </group>
+                        <group>
+                            <field name="action_taken" placeholder="e.g. Warning issued, Deducted from payroll"/>
+                        </group>
+                    </group>
+
+                    <group string="Payroll Settlement Details" invisible="is_paid == False">
+                        <group>
+                            <field name="is_paid" widget="boolean_toggle"/>
+                            <field name="payslip_id"/>
+                        </group>
+                        <group>
+                            <field name="paid_date"/>
+                        </group>
+                    </group>
+
+                    <group string="Refusal Reason" invisible="state != 'refused'">
+                        <field name="refusal_reason"/>
+                    </group>
+
+                    <group string="Absence Justification / Reason">
+                        <field name="reason" nolabel="1" placeholder="Explanation or medical certificate details..."/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Absenteeism Pivot View -->
+    <record id="view_zk_absenteeism_pivot" model="ir.ui.view">
+        <field name="name">zk.absenteeism.pivot</field>
+        <field name="model">zk.absenteeism</field>
+        <field name="arch" type="xml">
+            <pivot string="Absenteeism Rate Analysis">
+                <field name="department_id" type="row"/>
+                <field name="employee_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="absent_days" type="measure"/>
+                <field name="working_hours_lost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Absenteeism Graph View -->
+    <record id="view_zk_absenteeism_graph" model="ir.ui.view">
+        <field name="name">zk.absenteeism.graph</field>
+        <field name="model">zk.absenteeism</field>
+        <field name="arch" type="xml">
+            <graph string="Absenteeism Analysis" type="bar">
+                <field name="department_id"/>
+                <field name="working_hours_lost" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Absenteeism Search View -->
+    <record id="view_zk_absenteeism_search" model="ir.ui.view">
+        <field name="name">zk.absenteeism.search</field>
+        <field name="model">zk.absenteeism</field>
+        <field name="arch" type="xml">
+            <search string="Search Absenteeism">
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="date"/>
+                <field name="state"/>
+
+                <filter string="To Approve" name="to_approve" domain="[('state', '=', 'to_approve')]"/>
+                <filter string="Approved (Unexcused)" name="approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Excused" name="excused" domain="[('state', '=', 'excused')]"/>
+                <filter string="Paid / Deducted in Payroll" name="paid" domain="[('state', '=', 'paid')]"/>
+                <filter string="Unsettled in Payroll" name="unpaid" domain="[('is_paid', '=', False)]"/>
+                <filter string="On Leave" name="leave" domain="[('state', '=', 'leave')]"/>
+                <separator/>
+                <filter string="My Team" name="my_team" domain="['|', ('employee_id.parent_id.user_id', '=', uid), ('employee_id.department_id.manager_id.user_id', '=', uid)]"/>
+                <separator/>
+                <filter string="This Month" name="this_month" domain="[('date', '&gt;=', context_today().strftime('%%Y-%%m-01'))]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Employee" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Month" name="group_month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_zk_absenteeism" model="ir.actions.act_window">
+        <field name="name">Absenteeism Records</field>
+        <field name="res_model">zk.absenteeism</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_zk_absenteeism_search"/>
+        <field name="context">{'search_default_this_month': 1}</field>
+    </record>
+
+    <record id="action_zk_absenteeism_analysis" model="ir.actions.act_window">
+        <field name="name">Absenteeism Analysis</field>
+        <field name="res_model">zk.absenteeism</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_zk_absenteeism_search"/>
+    </record>
+</odoo>

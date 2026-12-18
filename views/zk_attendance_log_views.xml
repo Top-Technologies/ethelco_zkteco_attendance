@@ -1,0 +1,103 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- Attendance Raw Log Tree View -->
+    <record id="view_zk_attendance_log_tree" model="ir.ui.view">
+        <field name="name">zk.attendance.log.tree</field>
+        <field name="model">zk.attendance.log</field>
+        <field name="arch" type="xml">
+            <list string="Biometric Attendance Logs" decoration-success="state == 'synced'" decoration-muted="state == 'ignored'" decoration-danger="state == 'error'" decoration-info="state == 'draft'" create="0">
+                <field name="punch_time"/>
+                <field name="device_id"/>
+                <field name="device_user_id"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="punch_type"/>
+                <field name="attendance_id"/>
+                <field name="state" widget="badge" decoration-success="state == 'synced'" decoration-danger="state == 'error'" decoration-muted="state == 'ignored'" decoration-info="state == 'draft'"/>
+                <field name="error_message" optional="show"/>
+                <button name="action_reprocess_log" string="Reprocess" type="object" icon="fa-refresh" class="btn-link" invisible="state == 'synced'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Attendance Raw Log Form View -->
+    <record id="view_zk_attendance_log_form" model="ir.ui.view">
+        <field name="name">zk.attendance.log.form</field>
+        <field name="model">zk.attendance.log</field>
+        <field name="arch" type="xml">
+            <form string="Biometric Punch Log" create="0">
+                <header>
+                    <button name="action_reprocess_log" string="Reprocess Punch" type="object" class="btn-primary" icon="fa-refresh"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,synced,error"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Punch Details">
+                            <field name="punch_time"/>
+                            <field name="punch_type"/>
+                            <field name="device_id"/>
+                            <field name="device_user_id"/>
+                        </group>
+                        <group string="Odoo Integration">
+                            <field name="employee_id"/>
+                            <field name="department_id"/>
+                            <field name="attendance_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Processing Notes / Error Details" invisible="error_message == False">
+                        <field name="error_message" nolabel="1" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Attendance Raw Log Pivot View -->
+    <record id="view_zk_attendance_log_pivot" model="ir.ui.view">
+        <field name="name">zk.attendance.log.pivot</field>
+        <field name="model">zk.attendance.log</field>
+        <field name="arch" type="xml">
+            <pivot string="Biometric Punch Analysis">
+                <field name="employee_id" type="row"/>
+                <field name="punch_time" interval="day" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Attendance Raw Log Search View -->
+    <record id="view_zk_attendance_log_search" model="ir.ui.view">
+        <field name="name">zk.attendance.log.search</field>
+        <field name="model">zk.attendance.log</field>
+        <field name="arch" type="xml">
+            <search string="Search Biometric Logs">
+                <field name="employee_id"/>
+                <field name="device_user_id"/>
+                <field name="device_id"/>
+                <field name="department_id"/>
+
+                <filter string="Today" name="today" domain="[('punch_time', '&gt;=', datetime.datetime.combine(context_today(), datetime.time(0,0,0))), ('punch_time', '&lt;=', datetime.datetime.combine(context_today(), datetime.time(23,59,59)))]"/>
+                <filter string="Synced Successfully" name="synced" domain="[('state', '=', 'synced')]"/>
+                <filter string="Pending / Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Errors (Unmatched)" name="error" domain="[('state', '=', 'error')]"/>
+                <filter string="Ignored Duplicates" name="ignored" domain="[('state', '=', 'ignored')]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Employee" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Device" name="group_device" context="{'group_by': 'device_id'}"/>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by': 'punch_time:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Attendance Raw Log Action -->
+    <record id="action_zk_attendance_log" model="ir.actions.act_window">
+        <field name="name">Biometric Attendance Logs</field>
+        <field name="res_model">zk.attendance.log</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="view_zk_attendance_log_search"/>
+    </record>
+</odoo>

@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record id="res_config_settings_view_form_zkteco" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.zkteco</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app name="ethelco_zkteco_attendance" string="Ethelco Attendance"><block title="Payroll Period &amp; Deduction Basis"><setting help="Monthly working days basis for salary deductions (default: 26)."><field name="zk_working_days_per_month"/>
+                            </setting><setting help="Daily working hours basis (default: 8.0)."><field name="zk_working_hours_per_day"/>
+                            </setting><setting help="Previous month start day (default: 29)."><field name="zk_payroll_cutoff_start_day"/>
+                            </setting><setting help="Current month end day (default: 28)."><field name="zk_payroll_cutoff_end_day"/>
+                            </setting></block><block title="Finance Overtime Rates &amp; Public Holiday Rule"><setting help="Multiplier for approved weekday overtime."><field name="zk_ot_rate_weekday"/>
+                            </setting><setting help="Multiplier for approved night overtime."><field name="zk_ot_rate_night"/>
+                            </setting><setting help="Multiplier for approved weekend / rest day overtime."><field name="zk_ot_rate_weekend"/>
+                            </setting><setting help="Multiplier for approved public holiday work."><field name="zk_ot_rate_holiday"/>
+                            </setting><setting help="How Retail staff working on Ethiopian public holidays are compensated."><field name="zk_holiday_payment_rule"/>
+                            </setting></block></app></xpath>
+        </field>
+    </record>
+
+    <record id="action_zk_attendance_settings" model="ir.actions.act_window">
+        <field name="name">Finance &amp; Attendance Settings</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'ethelco_zkteco_attendance'}</field>
+    </record>
+</odoo>

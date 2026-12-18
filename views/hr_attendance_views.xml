@@ -1,0 +1,121 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- Inherit Attendance Tree View -->
+    <record id="view_attendance_tree_inherit_zkteco" model="ir.ui.view">
+        <field name="name">hr.attendance.tree.inherit.zkteco</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-danger">attendance_status == 'absent'</attribute>
+                <attribute name="decoration-warning">attendance_status == 'missing_punch'</attribute>
+                <attribute name="decoration-info">attendance_status == 'on_leave'</attribute>
+            </xpath>
+            <xpath expr="//field[@name='check_in']" position="after">
+                <field name="lunch_out" optional="show"/>
+                <field name="lunch_in" optional="show"/>
+            </xpath>
+            <xpath expr="//field[@name='worked_hours']" position="after">
+                <field name="attendance_status" widget="badge" decoration-success="attendance_status == 'present'" decoration-warning="attendance_status == 'missing_punch'" decoration-danger="attendance_status == 'absent'" decoration-info="attendance_status == 'on_leave'" optional="show"/>
+                <field name="hr_exception_state" widget="badge" decoration-warning="hr_exception_state == 'pending_hr'" decoration-info="hr_exception_state == 'corrected'" optional="show"/>
+                <field name="leave_type_name" string="Leave Type" widget="badge" decoration-info="attendance_status == 'on_leave'" optional="show"/>
+                <field name="shift_id" widget="badge" decoration-warning="shift_id and not is_night_shift" decoration-info="is_night_shift" optional="show"/>
+                <field name="late_minutes" optional="show" decoration-danger="late_minutes &gt; 15" decoration-warning="late_minutes &gt; 0"/>
+                <field name="lunch_delay_minutes" optional="show" decoration-warning="lunch_delay_minutes &gt; 0"/>
+                <field name="early_departure_minutes" optional="show" decoration-warning="early_departure_minutes &gt; 0"/>
+                <field name="is_night_shift" invisible="1"/>
+                <field name="overtime_hours" widget="float_time" optional="show" decoration-success="overtime_hours &gt; 0"/>
+                <field name="punch_source" widget="badge" decoration-info="punch_source == 'biometric'" decoration-success="punch_source == 'kiosk'" decoration-danger="punch_source == 'absent'" decoration-primary="punch_source == 'leave'" decoration-muted="punch_source == 'manual'" optional="show"/>
+                <field name="check_in_device_id" optional="hide"/>
+                <field name="check_out_device_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit Attendance Form View -->
+    <record id="hr_attendance_view_form_inherit_zkteco" model="ir.ui.view">
+        <field name="name">hr.attendance.form.inherit.zkteco</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='check_in']" position="after">
+                <field name="lunch_out"/>
+                <field name="lunch_in"/>
+            </xpath>
+            <xpath expr="//field[@name='check_out']" position="after">
+                <field name="attendance_status" widget="badge" decoration-success="attendance_status == 'present'" decoration-warning="attendance_status == 'missing_punch'" decoration-danger="attendance_status == 'absent'" decoration-info="attendance_status == 'on_leave'"/>
+                <field name="hr_exception_state" widget="badge" decoration-warning="hr_exception_state == 'pending_hr'" decoration-info="hr_exception_state == 'corrected'"/>
+                <field name="leave_type_name" string="Leave Type" invisible="attendance_status != 'on_leave'"/>
+                <field name="leave_id" invisible="attendance_status != 'on_leave'"/>
+                <field name="shift_id"/>
+                <field name="is_night_shift"/>
+                <field name="late_minutes" decoration-danger="late_minutes &gt; 15" decoration-warning="late_minutes &gt; 0"/>
+                <field name="lunch_delay_minutes"/>
+                <field name="early_departure_minutes"/>
+                <field name="worked_hours" widget="float_time"/>
+                <field name="overtime_hours" widget="float_time" decoration-success="overtime_hours &gt; 0"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Biometric Punch Metadata" invisible="punch_source != 'biometric'">
+                    <group>
+                        <field name="punch_source"/>
+                        <field name="check_in_device_id"/>
+                        <field name="lunch_out_device_id"/>
+                        <field name="lunch_in_device_id"/>
+                    </group>
+                    <group>
+                        <field name="check_out_device_id"/>
+                        <field name="check_in_log_id"/>
+                        <field name="lunch_out_log_id"/>
+                        <field name="lunch_in_log_id"/>
+                        <field name="check_out_log_id"/>
+                    </group>
+                </group>
+                <group string="HR Correction Audit Trail" invisible="hr_exception_state == 'none'">
+                    <group>
+                        <field name="original_check_in"/>
+                        <field name="original_lunch_out"/>
+                        <field name="original_lunch_in"/>
+                        <field name="original_check_out"/>
+                    </group>
+                    <group>
+                        <field name="correction_reason"/>
+                        <field name="corrected_by_id"/>
+                        <field name="correction_date"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit Attendance Search / Filter View -->
+    <record id="hr_attendance_view_filter_inherit_zkteco" model="ir.ui.view">
+        <field name="name">hr.attendance.filter.inherit.zkteco</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='department_id']" position="after">
+                <field name="attendance_status"/>
+                <field name="leave_type_name"/>
+                <field name="leave_id"/>
+                <field name="punch_source"/>
+                <field name="late_minutes"/>
+            </xpath>
+            <xpath expr="//filter[@name='myattendances']" position="before">
+                <filter string="Present (Two Punches)" name="status_present" domain="[('attendance_status', '=', 'present')]"/>
+                <filter string="Missing Punch (One Punch)" name="status_missing_punch" domain="[('attendance_status', '=', 'missing_punch')]"/>
+                <filter string="Absent (No Punch)" name="status_absent" domain="[('attendance_status', '=', 'absent')]"/>
+                <filter string="On Leave" name="status_on_leave" domain="[('attendance_status', '=', 'on_leave')]"/>
+                <separator/>
+                <filter string="Late Check-In" name="late_arrival" domain="[('late_minutes', '&gt;', 0)]"/>
+                <filter string="Late (&gt; 15 min)" name="late_severe" domain="[('late_minutes', '&gt;', 15)]"/>
+                <separator/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter string="Attendance Status" name="group_status" context="{'group_by': 'attendance_status'}"/>
+                <filter string="Time Off / Leave Type" name="group_leave_type" context="{'group_by': 'leave_type_id'}"/>
+                <filter string="Punch Source" name="group_punch_source" context="{'group_by': 'punch_source'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record id="view_zk_attendance_report_wizard_form" model="ir.ui.view">
+        <field name="name">zk.attendance.report.wizard.form</field>
+        <field name="model">zk.attendance.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Biometric Attendance, OT &amp; Absenteeism Summary">
+                <sheet>
+                    <p class="text-muted">
+                        Generate comprehensive summary reports of biometric attendance, calculated overtime, and absenteeism for a selected period.
+                    </p>
+                    <group>
+                        <group string="Period Range">
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                        </group>
+                        <group string="Scope Options">
+                            <field name="include_overtime"/>
+                            <field name="include_absenteeism"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Filter Criteria (Optional)">
+                        <field name="department_ids" widget="many2many_tags" placeholder="All Departments..."/>
+                        <field name="employee_ids" widget="many2many_tags" placeholder="All Employees..."/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_print_pdf" string="Print PDF Summary" type="object" class="btn-primary" icon="fa-print"/>
+                    <button name="action_view_attendance" string="View Records (Pivot/Tree)" type="object" class="btn-secondary" icon="fa-table"/>
+                    <button string="Cancel" class="btn-default" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_zk_attendance_report_wizard" model="ir.actions.act_window">
+        <field name="name">Attendance &amp; OT Summary Report</field>
+        <field name="res_model">zk.attendance.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

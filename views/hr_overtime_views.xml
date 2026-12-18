@@ -1,0 +1,190 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- Overtime Tree View -->
+    <record id="view_zk_overtime_tree" model="ir.ui.view">
+        <field name="name">zk.overtime.tree</field>
+        <field name="model">zk.overtime</field>
+        <field name="arch" type="xml">
+            <list string="Overtime Records" decoration-info="state == 'to_approve_manager'" decoration-warning="state == 'to_approve_hr'" decoration-success="state == 'approved'" decoration-danger="state == 'refused'" decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="date"/>
+                <field name="shift_id" optional="show"/>
+                <field name="actual_hours" widget="float_time"/>
+                <field name="standard_hours" widget="float_time"/>
+                <field name="overtime_hours" widget="float_time" decoration-success="overtime_hours &gt; 0"/>
+                <field name="overtime_type" widget="badge" decoration-warning="overtime_type == 'weekday'" decoration-info="overtime_type == 'night'" decoration-danger="overtime_type in ('weekend', 'holiday')"/>
+                <field name="rate_multiplier"/>
+                <field name="payable_hours" widget="float_time"/>
+                <field name="state" widget="badge" decoration-info="state == 'to_approve_manager'" decoration-warning="state == 'to_approve_hr'" decoration-success="state == 'approved'" decoration-danger="state == 'refused'" decoration-muted="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Overtime Form View -->
+    <record id="view_zk_overtime_form" model="ir.ui.view">
+        <field name="name">zk.overtime.form</field>
+        <field name="model">zk.overtime</field>
+        <field name="arch" type="xml">
+            <form string="Overtime Record">
+                <header>
+                    <button name="action_submit" string="Submit for Approval" type="object" class="btn-primary" icon="fa-paper-plane" invisible="state not in ['draft']"/>
+                    <button name="action_manager_approve" string="Manager Approve" type="object" class="btn-success" icon="fa-check" groups="hr_attendance.group_hr_attendance_officer,ethelco_zkteco_attendance.group_zkteco_user" invisible="state not in ['to_approve_manager']"/>
+                    <button name="action_hr_approve" string="HR Approve" type="object" class="btn-primary" icon="fa-check-circle" groups="hr_attendance.group_hr_attendance_manager,ethelco_zkteco_attendance.group_zkteco_manager" invisible="state not in ['to_approve_hr']"/>
+                    <button name="action_refuse" string="Refuse" type="object" class="btn-danger" icon="fa-times" groups="ethelco_zkteco_attendance.group_zkteco_user,ethelco_zkteco_attendance.group_zkteco_manager" invisible="state not in ['to_approve_manager', 'to_approve_hr']"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" groups="ethelco_zkteco_attendance.group_zkteco_manager" invisible="state not in ['refused']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_approve_manager,to_approve_hr,approved,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Employee &amp; Timing">
+                            <field name="employee_id" readonly="state not in ('draft', 'to_approve_manager')"/>
+                            <field name="department_id"/>
+                            <field name="manager_id"/>
+                            <field name="shift_id"/>
+                            <field name="is_night_shift"/>
+                            <field name="date" readonly="state not in ('draft', 'to_approve_manager')"/>
+                            <field name="attendance_id"/>
+                        </group>
+                        <group string="Category &amp; Multiplier (Manager Assignment)">
+                            <field name="actual_hours" widget="float_time"/>
+                            <field name="standard_hours" widget="float_time"/>
+                            <field name="overtime_hours" widget="float_time" readonly="state not in ('draft', 'to_approve_manager')"/>
+                            <field name="overtime_type" readonly="state not in ('draft', 'to_approve_manager')"/>
+                            <field name="rate_multiplier"/>
+                            <field name="payable_hours" widget="float_time" class="oe_subtotal_footer_separator font-weight-bold text-success"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <group string="Approval Workflow Details">
+                        <group string="Step 1: Manager Approval">
+                            <field name="manager_approved_by"/>
+                            <field name="manager_approval_date"/>
+                        </group>
+                        <group string="Step 2: HR Final Approval">
+                            <field name="hr_approved_by"/>
+                            <field name="hr_approval_date"/>
+                        </group>
+                    </group>
+
+                    <group string="Payroll Settlement Details" invisible="is_paid == False">
+                        <group>
+                            <field name="is_paid" widget="boolean_toggle"/>
+                            <field name="payslip_id"/>
+                        </group>
+                        <group>
+                            <field name="paid_date"/>
+                        </group>
+                    </group>
+
+                    <group string="Refusal Reason" invisible="state != 'refused'">
+                        <field name="refusal_reason"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Notes &amp; Justification" name="notes">
+                            <field name="notes" placeholder="Reason or justification for this overtime..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Overtime Pivot View -->
+    <record id="view_zk_overtime_pivot" model="ir.ui.view">
+        <field name="name">zk.overtime.pivot</field>
+        <field name="model">zk.overtime</field>
+        <field name="arch" type="xml">
+            <pivot string="Overtime Analysis">
+                <field name="department_id" type="row"/>
+                <field name="employee_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="overtime_hours" type="measure"/>
+                <field name="payable_hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Overtime Graph View -->
+    <record id="view_zk_overtime_graph" model="ir.ui.view">
+        <field name="name">zk.overtime.graph</field>
+        <field name="model">zk.overtime</field>
+        <field name="arch" type="xml">
+            <graph string="Overtime Analysis" type="bar">
+                <field name="department_id"/>
+                <field name="overtime_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Overtime Search View -->
+    <record id="view_zk_overtime_search" model="ir.ui.view">
+        <field name="name">zk.overtime.search</field>
+        <field name="model">zk.overtime</field>
+        <field name="arch" type="xml">
+            <search string="Search Overtime">
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="shift_id"/>
+                <field name="date"/>
+                <field name="overtime_type"/>
+                <field name="state"/>
+
+                <filter string="Pending Manager Approval" name="to_approve_mgr" domain="[('state', '=', 'to_approve_manager')]"/>
+                <filter string="Pending HR Approval" name="to_approve_hr" domain="[('state', '=', 'to_approve_hr')]"/>
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Paid / Settled in Payroll" name="paid" domain="[('state', '=', 'paid')]"/>
+                <filter string="Unpaid in Payroll" name="unpaid" domain="[('is_paid', '=', False)]"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <separator/>
+                <filter string="Weekdays OT" name="weekday_ot" domain="[('overtime_type', '=', 'weekday')]"/>
+                <filter string="Weekends OT" name="weekend_ot" domain="[('overtime_type', '=', 'weekend')]"/>
+                <filter string="Night OT" name="night_ot" domain="[('overtime_type', '=', 'night')]"/>
+                <filter string="Holiday OT" name="holiday_ot" domain="[('overtime_type', '=', 'holiday')]"/>
+                <separator/>
+                <filter string="My Team" name="my_team" domain="['|', ('employee_id.parent_id.user_id', '=', uid), ('employee_id.department_id.manager_id.user_id', '=', uid)]"/>
+                <separator/>
+                <filter string="This Month" name="this_month" domain="[('date', '&gt;=', context_today().strftime('%%Y-%%m-01'))]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Employee" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Shift" name="group_shift" context="{'group_by': 'shift_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Category" name="group_type" context="{'group_by': 'overtime_type'}"/>
+                    <filter string="Month" name="group_month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_zk_overtime" model="ir.actions.act_window">
+        <field name="name">Overtime Records</field>
+        <field name="res_model">zk.overtime</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_zk_overtime_search"/>
+        <field name="context">{'search_default_this_month': 1}</field>
+    </record>
+
+    <record id="action_zk_overtime_analysis" model="ir.actions.act_window">
+        <field name="name">Overtime Analysis</field>
+        <field name="res_model">zk.overtime</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_zk_overtime_search"/>
+    </record>
+</odoo>

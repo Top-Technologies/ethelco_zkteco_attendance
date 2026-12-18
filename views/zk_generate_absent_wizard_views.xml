@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <record id="view_zk_generate_absent_wizard_form" model="ir.ui.view">
+        <field name="name">zk.generate.absent.wizard.form</field>
+        <field name="model">zk.generate.absent.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Generate Absent Attendance Records">
+                <sheet>
+                    <p class="text-muted">
+                        Generate <strong>Absent</strong> attendance records for employees who had no biometric punch or attendance logged on scheduled working days (<strong>Monday through Friday</strong>).
+                    </p>
+                    <div class="alert alert-info" role="alert">
+                        <i class="fa fa-info-circle mr-1" title="Info"/>
+                        <strong>Saturday &amp; Sunday are strictly off-days:</strong> Weekends are automatically omitted from absenteeism generation. Only employees who actually punch on weekends will have attendance records. If an employee punches on a day where an absent record was created, downloading attendance will automatically <strong>override</strong> the absent record.
+                    </div>
+                    <group>
+                        <group string="Date Range">
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                        </group>
+                        <group string="Company">
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_generate" string="Generate Absent Records" type="object" class="btn-primary" icon="fa-calendar-check-o"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_zk_generate_absent_wizard" model="ir.actions.act_window">
+        <field name="name">Generate Absent Records</field>
+        <field name="res_model">zk.generate.absent.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="hr_attendance.model_hr_attendance"/>
+        <field name="binding_view_types">list,form</field>
+    </record>
+</odoo>

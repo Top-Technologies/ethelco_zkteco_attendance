@@ -1,0 +1,187 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <!-- Device Tree View -->
+    <record id="view_zk_device_tree" model="ir.ui.view">
+        <field name="name">zk.device.tree</field>
+        <field name="model">zk.device</field>
+        <field name="arch" type="xml">
+            <list string="Biometric Devices" decoration-success="state == 'connected'" decoration-danger="state == 'error'" decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="connection_type" widget="badge"/>
+                <field name="device_serial"/>
+                <field name="ip_address"/>
+                <field name="user_count"/>
+                <field name="total_logs"/>
+                <field name="last_sync_date"/>
+                <field name="auto_sync" widget="boolean_toggle"/>
+                <field name="state" widget="badge" decoration-success="state == 'connected'" decoration-danger="state == 'error'" decoration-muted="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Device Form View -->
+    <record id="view_zk_device_form" model="ir.ui.view">
+        <field name="name">zk.device.form</field>
+        <field name="model">zk.device</field>
+        <field name="arch" type="xml">
+            <form string="ZKTeco Biometric Device">
+                <header>
+                    <button name="action_test_connection" string="Test Connection" type="object" class="btn-primary" icon="fa-plug"/>
+                    <button name="action_download_attendance" string="Download Attendance" type="object" class="btn-success" icon="fa-download" invisible="connection_type == 'push'"/>
+                    <button name="action_sync_users" string="Sync Users from Device" type="object" class="btn-secondary" icon="fa-users" invisible="connection_type == 'push'"/>
+                    <button name="action_upload_users" string="Upload Employees to Device" type="object" class="btn-outline-primary" icon="fa-upload" invisible="connection_type == 'push'"/>
+                    <button name="action_sync_device_time" string="Sync Device Clock" type="object" class="btn-outline-info" icon="fa-clock-o" help="Synchronize the device hardware clock with this server's current time and date." invisible="connection_type == 'push'"/>
+                    <button name="action_generate_absent_records" string="Generate Absent Records" type="object" class="btn-outline-secondary" icon="fa-calendar-times-o" help="Generate absent records for active employees missing punches on Mon-Fri (skips Saturday and Sunday)."/>
+                    <button name="action_restart_device" string="Reboot Device" type="object" class="btn-outline-warning" icon="fa-refresh" confirm="Are you sure you want to reboot this biometric device?" invisible="connection_type == 'push'"/>
+                    <button name="action_clear_attendance" string="Clear Device Logs" type="object" class="btn-outline-danger" icon="fa-trash" confirm="WARNING: This will delete attendance punch history stored inside the physical machine memory. Proceed?" invisible="connection_type == 'push'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,connected,error"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_punches" icon="fa-history">
+                            <field string="Punches" name="total_logs" widget="statinfo"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Main Entrance Gate"/>
+                        </h1>
+                    </div>
+
+                    <div class="alert alert-info" role="alert" invisible="connection_type != 'push'">
+                        <h5 class="alert-heading mb-1"><i class="fa fa-cloud-upload"/> <strong>ZKTeco ADMS Cloud Server Setup Instructions</strong></h5>
+                        <p class="mb-1">On your physical device screen, navigate to: <strong>Menu &gt; Comm. &gt; Cloud Server Setting</strong> (or <strong>ADMS</strong>):</p>
+                        <ul class="mb-0">
+                            <li><strong>Enable Domain Name:</strong> <em>ON</em> (if using your Odoo domain) or <em>OFF</em> (if using your AWS Public IP)</li>
+                            <li><strong>Server Address:</strong> Enter your Odoo server Public IP or Domain (e.g. <code>odoo.yourcompany.com</code>)</li>
+                            <li><strong>Server Port:</strong> Enter your Odoo Web Port (e.g. <code>8069</code>, or <code>80</code> / <code>443</code> if using Nginx)</li>
+                            <li><strong>Enable Proxy Server:</strong> <em>OFF</em></li>
+                        </ul>
+                    </div>
+
+                    <group>
+                        <group string="Connection Mode &amp; Network">
+                            <field name="connection_type" widget="radio"/>
+                            <field name="device_serial" required="connection_type == 'push'"/>
+                            <field name="ip_address" readonly="connection_type == 'push'"/>
+                            <field name="port" invisible="connection_type == 'push'"/>
+                            <field name="protocol" invisible="connection_type == 'push'"/>
+                            <field name="timeout" invisible="connection_type == 'push'"/>
+                            <field name="password" password="True" invisible="connection_type == 'push'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Sync &amp; Pairing Configuration">
+                            <field name="auto_sync" widget="boolean_toggle" invisible="connection_type == 'push'"/>
+                            <field name="pairing_strategy"/>
+                            <field name="min_punch_interval"/>
+                            <field name="clear_after_download" invisible="connection_type == 'push'"/>
+                            <field name="last_sync_date"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Hardware Information" name="hardware_info">
+                            <group>
+                                <group string="Device Specifications">
+                                    <field name="device_serial"/>
+                                    <field name="firmware_version"/>
+                                    <field name="platform"/>
+                                    <field name="device_name_hardware"/>
+                                    <field name="mac_address"/>
+                                </group>
+                                <group string="Capacity &amp; Data">
+                                    <field name="user_count"/>
+                                    <field name="log_count"/>
+                                    <field name="fingerprint_count"/>
+                                    <field name="face_count"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Enrolled Users" name="users">
+                            <field name="user_ids">
+                                <list string="Users on Device">
+                                    <field name="device_user_id"/>
+                                    <field name="name"/>
+                                    <field name="card_number"/>
+                                    <field name="privilege"/>
+                                    <field name="employee_id"/>
+                                    <button name="action_link_employee" string="Link Employee" type="object" icon="fa-link" class="btn-link" invisible="employee_id == False"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Recent Punches" name="recent_punches">
+                            <field name="log_ids" readonly="1">
+                                <list string="Logs" limit="20" decoration-success="state == 'synced'" decoration-muted="state == 'ignored'" decoration-danger="state == 'error'">
+                                    <field name="punch_time"/>
+                                    <field name="device_user_id"/>
+                                    <field name="employee_id"/>
+                                    <field name="punch_type"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="attendance_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Device Kanban View -->
+    <record id="view_zk_device_kanban" model="ir.ui.view">
+        <field name="name">zk.device.kanban</field>
+        <field name="model">zk.device</field>
+        <field name="arch" type="xml">
+            <kanban string="Biometric Devices">
+                <field name="name"/>
+                <field name="ip_address"/>
+                <field name="port"/>
+                <field name="state"/>
+                <field name="user_count"/>
+                <field name="total_logs"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click o_kanban_record_has_image_fill">
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                <div class="text-muted">
+                                    <i class="fa fa-network-wired" title="IP Address"/> <field name="ip_address"/>:<field name="port"/>
+                                </div>
+                                <div class="mt-2">
+                                    <span t-if="record.state.raw_value == 'connected'" class="badge badge-success">Connected</span>
+                                    <span t-elif="record.state.raw_value == 'error'" class="badge badge-danger">Offline / Error</span>
+                                    <span t-else="" class="badge badge-secondary">Not Connected</span>
+                                </div>
+                                <div class="row mt-3 text-muted">
+                                    <div class="col-6">
+                                        <i class="fa fa-users" title="Users"/> <field name="user_count"/> Users
+                                    </div>
+                                    <div class="col-6 text-right">
+                                        <i class="fa fa-clock-o" title="Punches"/> <field name="total_logs"/> Punches
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Device Action -->
+    <record id="action_zk_device" model="ir.actions.act_window">
+        <field name="name">Biometric Devices</field>
+        <field name="res_model">zk.device</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register your first ZKTeco Biometric Device!
+            </p>
+            <p>
+                Configure the IP address and communication port (default 4370) of your standalone ZKTeco fingerprint or facial recognition terminal.
+            </p>
+        </field>
+    </record>
+</odoo>

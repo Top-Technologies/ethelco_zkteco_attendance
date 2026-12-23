@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+from datetime import timedelta
+from dateutil.relativedelta import relativedelta
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 
@@ -45,3 +47,51 @@ class ZkShiftSchedule(models.Model):
         for rec in self:
             if rec.start_date and rec.end_date and rec.start_date > rec.end_date:
                 raise ValidationError(_("Schedule start date cannot be after end date!"))
+
+    @api.model
+    def _cron_rotate_monthly_shifts(self):
+        """ Automatically rotates shift assignments (e.g. Opener / Shift 2) within each
+            zk.shift.group for the upcoming month without altering past records.
+        """
+        today = fields.Date.today()
+        next_month_start = (today.replace(day=1) + relativedelta(months=1))
+        next_month_end = (next_month_start + relativedelta(months=1)) - timedelta(days=1)
+
+        cur_month_start = today.replace(day=1)
+        cur_month_end = next_month_start - timedelta(days=1)
+
+        groups = self.env['zk.shift.group'].search([('active', '=', True)])
+        for group in groups:
+            cur_schedules = self.search([
+                ('group_id', '=', group.id),
+                ('start_date', '<=', cur_month_end),
+                ('end_date', '>=', cur_month_start),
+                ('state', '=', 'active'),
+            ], order='employee_id asc')
+
+            if len(cur_schedules) < 2:
+                continue
+
+            # Skip if next month's schedules already exist for this group
+            existing_next = self.search_count([
+                ('group_id', '=', group.id),
+                ('start_date', '=', next_month_start),
+                ('end_date', '=', next_month_end),
+            ])
+            if existing_next:
+                continue
+
+            shifts = [s.shift_id.id for s in cur_schedules]
+            # Rotate shifts by 1 position: employee[i] gets shifts[i - 1]
+            rotated_shifts = [shifts[-1]] + shifts[:-1]
+
+            for idx, sched in enumerate(cur_schedules):
+                self.create({
+                    'employee_id': sched.employee_id.id,
+                    'group_id': group.id,
+                    'shift_id': rotated_shifts[idx],
+                    'start_date': next_month_start,
+                    'end_date': next_month_end,
+                    'state': 'active',
+                    'notes': _('Auto-rotated from %s') % sched.name,
+                })
